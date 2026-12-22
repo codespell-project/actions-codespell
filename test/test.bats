@@ -109,6 +109,16 @@ function setup() {
     if [ $errorCount -eq 0 ]; then expectedExitStatus=0; else expectedExitStatus=65; fi
     INPUT_CONFIG="./foo"
     run "./entrypoint.sh"
+
+    # codespell > 2.4.3 reports a missing config file as a usage error (64)
+    # https://github.com/codespell-project/codespell/pull/4070
+    # Once requirements.txt has such a version, only this branch is needed
+    if [ "$(codespell --version)" != "2.4.3" ]; then
+        [ $status -eq 64 ]
+        [[ "$output" == *"ERROR: cannot find config file: ${INPUT_CONFIG}"* ]]
+        return
+    fi
+
     [ $status -eq $expectedExitStatus ]
 
     # Check output
